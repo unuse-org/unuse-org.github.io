@@ -6,6 +6,9 @@ import beerhythmHeroImage from '~/assets/images/hero-beerhythm.png';
 import cinemaOperatorHeroImage from '~/assets/images/hero-cinema-operator.png';
 import cubeDePonHeroImage from '~/assets/images/hero-cube-de-pon.png';
 import Contact from '~/components/Contact.astro';
+import { findLatestPosts, isBlogEnabled, isBlogListRouteEnabled, isBlogPostRouteEnabled } from '~/utils/blog';
+import { getBlogPermalink, getPermalink } from '~/utils/permalinks';
+import { getFormattedDate } from '~/utils/utils';
 
 const heroImages = [
   { src: cubeDePonHeroImage, alt: 'キューブでポン' },
@@ -13,6 +16,7 @@ const heroImages = [
   { src: cinemaOperatorHeroImage, alt: 'シネマオペレーター' },
 ];
 const featuredWorks = works.slice(0, 3);
+const latestPosts = isBlogEnabled && isBlogPostRouteEnabled ? await findLatestPosts({ count: 3 }) : [];
 
 const metadata = {
   title: 'unuse',
@@ -95,6 +99,42 @@ const metadata = {
       <a href="/works" class="btn btn-secondary">すべての作品を見る</a>
     </div>
   </section>
+
+  {
+    latestPosts.length > 0 && (
+      <section
+        class="unuse-section unuse-news max-w-7xl mx-auto px-4 sm:px-6 pb-16 md:pb-20"
+        aria-labelledby="recent-posts-title"
+      >
+        <div class="unuse-headline">
+          <p>Recent Posts</p>
+          <h2 id="recent-posts-title">最近の投稿</h2>
+        </div>
+        <ul class="unuse-news-list">
+          {latestPosts.map((post) => (
+            <li>
+              <article>
+                <a href={getPermalink(post.permalink, 'post')} class="unuse-news-link">
+                  <time datetime={post.publishDate.toISOString()}>{getFormattedDate(post.publishDate)}</time>
+                  <div class="unuse-news-content">
+                    <h3>{post.title}</h3>
+                    {post.excerpt && <p>{post.excerpt}</p>}
+                  </div>
+                </a>
+              </article>
+            </li>
+          ))}
+        </ul>
+        {isBlogListRouteEnabled && (
+          <div class="pt-4">
+            <a href={getBlogPermalink()} class="btn btn-secondary">
+              すべての投稿を見る
+            </a>
+          </div>
+        )}
+      </section>
+    )
+  }
 
   <!-- Contact -->
   <Contact
@@ -329,6 +369,65 @@ const metadata = {
     font-size: 0.93rem;
     line-height: 1.75;
     margin: 0;
+  }
+
+  .unuse-news-list {
+    margin-top: 1.3rem;
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid rgba(11, 93, 112, 0.2);
+  }
+
+  .unuse-news-list li {
+    border-bottom: 1px solid rgba(11, 93, 112, 0.2);
+  }
+
+  .unuse-news-link {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.25rem 0.75rem;
+    border-radius: 0.5rem;
+    transition: background-color 180ms ease;
+  }
+
+  .unuse-news-link:hover,
+  .unuse-news-link:focus-visible {
+    background-color: #eaf7f8;
+  }
+
+  .unuse-news-link:focus-visible {
+    outline: 2px solid #0d6f7b;
+    outline-offset: 3px;
+  }
+
+  .unuse-news-link time {
+    font-size: 0.875rem;
+    line-height: 1.8;
+    color: #415872;
+  }
+
+  .unuse-news-content {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .unuse-news-content h3 {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: #091c33;
+  }
+
+  .unuse-news-content p {
+    margin-top: 0.35rem;
+    color: #415872;
+    line-height: 1.8;
+  }
+
+  @media (min-width: 640px) {
+    .unuse-news-link {
+      grid-template-columns: 9rem minmax(0, 1fr);
+      gap: 1.25rem;
+    }
   }
 
   @media (min-width: 900px) {
